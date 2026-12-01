@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelos de aplicación: escritorio vs. web</title>
+  <!-- Tipografía Poppins para coincidir con el estilo moderno y legible de la figura -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Reinicio básico y fuente global */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #ffffff;
+      padding: 20px;
+    }
+
+    /* Tarjeta contenedora principal */
+    .diagrama-contenedor {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      background-color: #f3f3f3;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 62px 28px 30px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    /* Barra superior para la instrucción flotante y el botón de control */
+    .barra-superior {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Instrucción flotante con animación suave */
+    .instruccion-flotante {
+      pointer-events: auto;
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-left: 3.5px solid #0b222c;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(11, 34, 44, 0.07);
+      animation: floatInstruction 3.2s ease-in-out infinite;
+    }
+
+    .instruccion-flotante strong {
+      color: #0b222c;
+      font-weight: 700;
+    }
+
+    .instruccion-icono {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      background-color: #e2e8f0;
+      color: #0b222c;
+      border-radius: 50%;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    @keyframes floatInstruction {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-3px);
+      }
+    }
+
+    /* Botón discreto para repetir la secuencia de entrada */
+    .btn-replay {
+      pointer-events: auto;
+      background-color: #ffffff;
+      color: #0b222c;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-replay:hover {
+      background-color: #0b222c;
+      color: #ffffff;
+      border-color: #0b222c;
+    }
+
+    .btn-replay:active {
+      transform: scale(0.96);
+    }
+
+    /* Título principal */
+    .titulo-principal {
+      text-align: center;
+      font-size: 27px;
+      font-weight: 700;
+      color: #0b222c;
+      margin-bottom: 24px;
+      letter-spacing: -0.3px;
+      opacity: 0;
+      animation: fadeSlideDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Disposición en dos columnas con separador central punteado */
+    .columnas-comparativas {
+      display: grid;
+      grid-template-columns: 365px auto 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    /* Línea divisoria vertical discontinua */
+    .separador-vertical {
+      width: 0;
+      border-left: 2px dashed #7f8c8d;
+      margin: 4px 0;
+      transform: scaleY(0);
+      transform-origin: top center;
+      animation: growLineY 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+    }
+
+    /* Estilo base de los paneles izquierdo y derecho */
+    .panel {
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .panel-escritorio {
+      animation-delay: 0.15s;
+    }
+
+    .panel-web {
+      animation-delay: 0.25s;
+    }
+
+    .panel-header {
+      padding: 13px 16px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0b222c;
+    }
+
+    .panel-body {
+      flex: 1;
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* =========================================================
+       ESTILOS PANEL IZQUIERDO: APLICACIÓN DE ESCRITORIO
+       ========================================================= */
+    .panel-escritorio {
+      background-color: #e6ebf2;
+      border: 1.5px solid #6b7b94;
+    }
+
+    .panel-escritorio .panel-header {
+      background-color: #9ba8be;
+      border-bottom: 1.5px solid #6b7b94;
+    }
+
+    .proceso-local {
+      width: 100%;
+      background-color: #cbd8e6;
+      border: 1.5px solid #7f91a8;
+      border-radius: 10px;
+      padding: 16px 26px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      animation: fadeScaleIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+    }
+
+    .proceso-local-titulo {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0b222c;
+      margin-bottom: 14px;
+    }
+
+    .capa-box {
+      width: 100%;
+      background-color: #a8b7ea;
+      border: 1.5px solid #59699e;
+      border-radius: 8px;
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0b222c;
+      cursor: default;
+      opacity: 0;
+      animation: fadeSlideZoomUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.5s) forwards;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .capa-box:hover {
+      transform: scale(1.035);
+      box-shadow: 0 6px 14px rgba(89, 105, 158, 0.24);
+    }
+
+    /* Flechas verticales bidireccionales */
+    .flecha-vertical {
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      animation: fadeScaleIn 0.35s ease-out var(--delay, 0.65s) forwards;
+    }
+
+    /* =========================================================
+       ESTILOS PANEL DERECHO: APLICACIÓN WEB
+       ========================================================= */
+    .panel-web {
+      background-color: #e6f2ec;
+      border: 1.5px solid #065f46;
+    }
+
+    .panel-web .panel-header {
+      background-color: #99c2b2;
+      border-bottom: 1.5px solid #065f46;
+    }
+
+    .panel-web .panel-body {
+      padding: 14px 18px;
+    }
+
+    /* SVG responsivo que contiene toda la arquitectura web con precisión geométrica */
+    .svg-arquitectura-web {
+      width: 100%;
+      max-width: 630px;
+      height: auto;
+      display: block;
+    }
+
+    .nodo-web {
+      opacity: 0;
+      cursor: default;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: popSvgNode 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.5s) forwards;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+    }
+
+    .nodo-web:hover {
+      transform: scale(1.045);
+      filter: drop-shadow(0 4px 8px rgba(6, 95, 70, 0.18));
+    }
+
+    .conexion-web {
+      opacity: 0;
+      animation: fadeInSimple 0.4s ease-out var(--delay, 0.7s) forwards;
+    }
+
+    /* Keyframes de entrada con efecto zoom leve y suave */
+    @keyframes fadeSlideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-12px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeSlideZoomUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeScaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes growLineY {
+      from {
+        transform: scaleY(0);
+      }
+      to {
+        transform: scaleY(1);
+      }
+    }
+
+    @keyframes popSvgNode {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes fadeInSimple {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* Adaptabilidad para pantallas pequeñas */
+    @media (max-width: 960px) {
+      .diagrama-contenedor {
+        padding-top: 86px;
+      }
+
+      .barra-superior {
+        flex-direction: column-reverse;
+        align-items: flex-end;
+        gap: 6px;
+      }
+
+      .instruccion-flotante {
+        align-self: stretch;
+        font-size: 11px;
+      }
+
+      .columnas-comparativas {
+        grid-template-columns: 1fr;
+      }
+
+      .separador-vertical {
+        width: 100%;
+        height: 0;
+        border-left: none;
+        border-top: 2px dashed #7f8c8d;
+        margin: 4px 0;
+        transform: scaleX(1);
+        animation: fadeInSimple 0.5s ease 0.2s forwards;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="diagrama-contenedor" id="diagramaContenedor" role="img" aria-label="Diagrama comparativo entre modelos de aplicación de escritorio y aplicación web">
+    <!-- Barra superior con la instrucción flotante y el botón de repetición -->
+    <div class="barra-superior">
+      <div class="instruccion-flotante" role="status" aria-live="polite">
+        <span class="instruccion-icono" aria-hidden="true">i</span>
+        <span>Haga clic sobre el botón <strong>'Repetir animación'</strong> para visualizar nuevamente la secuencia del diagrama.</span>
+      </div>
+
+      <button class="btn-replay" id="btnReplay" title="Volver a reproducir la animación">
+        ↻ Repetir animación
+      </button>
+    </div>
+
+    <div id="contenidoAnimado">
+      <h1 class="titulo-principal">Modelos de aplicación: escritorio vs. web</h1>
+
+      <div class="columnas-comparativas">
+        
+        <!-- COLUMNA IZQUIERDA: APLICACIÓN DE ESCRITORIO -->
+        <section class="panel panel-escritorio">
+          <header class="panel-header">Aplicación de escritorio</header>
+          <div class="panel-body">
+            <div class="proceso-local">
+              <h2 class="proceso-local-titulo">Proceso local</h2>
+
+              <div class="capa-box" style="--delay: 0.5s">Interfaz</div>
+
+              <!-- Flecha bidireccional vertical -->
+              <div class="flecha-vertical" style="--delay: 0.65s" aria-hidden="true">
+                <svg width="16" height="28" viewBox="0 0 16 28">
+                  <line x1="8" y1="3" x2="8" y2="25" stroke="#0b222c" stroke-width="1.8" />
+                  <polyline points="4,7 8,2 12,7" fill="none" stroke="#0b222c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  <polyline points="4,21 8,26 12,21" fill="none" stroke="#0b222c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+
+              <div class="capa-box" style="--delay: 0.78s">Lógica de negocio</div>
+
+              <!-- Flecha bidireccional vertical -->
+              <div class="flecha-vertical" style="--delay: 0.93s" aria-hidden="true">
+                <svg width="16" height="28" viewBox="0 0 16 28">
+                  <line x1="8" y1="3" x2="8" y2="25" stroke="#0b222c" stroke-width="1.8" />
+                  <polyline points="4,7 8,2 12,7" fill="none" stroke="#0b222c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  <polyline points="4,21 8,26 12,21" fill="none" stroke="#0b222c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+
+              <div class="capa-box" style="--delay: 1.06s">Datos locales</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- LÍNEA DIVISORIA VERTICAL -->
+        <div class="separador-vertical" aria-hidden="true"></div>
+
+        <!-- COLUMNA DERECHA: APLICACIÓN WEB -->
+        <section class="panel panel-web">
+          <header class="panel-header">Aplicación web</header>
+          <div class="panel-body">
+            <svg class="svg-arquitectura-web" viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg">
+              
+              <!-- ================= NODOS ================= -->
+              <!-- 1. Cliente (navegador) -->
+              <g class="nodo-web" style="--delay: 0.52s">
+                <rect x="10" y="112" width="102" height="84" rx="8" fill="#cde8dc" stroke="#065f46" stroke-width="1.6" />
+                <text x="61" y="150" text-anchor="middle" fill="#0b222c" font-size="13.5" font-weight="700">Cliente</text>
+                <text x="61" y="168" text-anchor="middle" fill="#0b222c" font-size="13.5" font-weight="700">(navegador)</text>
+              </g>
+
+              <!-- 2. Balanceador de carga (Rombo) -->
+              <g class="nodo-web" style="--delay: 0.82s">
+                <polygon points="256,88 318,154 256,220 194,154" fill="#99c2b2" stroke="#065f46" stroke-width="1.6" stroke-linejoin="round" />
+                <text x="256" y="150" text-anchor="middle" fill="#0b222c" font-size="13" font-weight="700">Balanceador</text>
+                <text x="256" y="167" text-anchor="middle" fill="#0b222c" font-size="13" font-weight="700">de carga</text>
+              </g>
+
+              <!-- 3. Instancia de servidor (Superior) -->
+              <g class="nodo-web" style="--delay: 1.12s">
+                <rect x="362" y="16" width="114" height="68" rx="8" fill="#cde8dc" stroke="#065f46" stroke-width="1.6" />
+                <text x="419" y="46" text-anchor="middle" fill="#0b222c" font-size="13.5" font-weight="700">Instancia de</text>
+                <text x="419" y="64" text-anchor="middle" fill="#0b222c" font-size="13.5" font-weight="700">servidor</text>
+              </g>
+
+              <!-- 4. Instancia de servidor (Central) -->
+              <g class="nodo-web" style="--delay: 1.22s">
+                <rect x="362" y="120" width="114" height="68" rx="8" fill="#cde8dc" stroke="#065f46" stroke-width="1.6" />
+                <text x="419" y="150" text-anchor="middle" fill="#0b222c" font-size="13.5" font-weight="700">Instancia de</text>
+                <text x="419" y="168" text-anchor="middle" fill="#0b222c" font-size="13.5" font-weight="700">servidor</text>
+              </g>
+
+              <!-- 5. Instancia de servidor (Inferior) -->
+              <g class="nodo-web" style="--delay: 1.32s">
+                <rect x="362" y="224" width="114" height="68" rx="8" fill="#cde8dc" stroke="#065f46" stroke-width="1.6" />
+                <text x="419" y="254" text-anchor="middle" fill="#0b222c" font-size="13.5" font-weight="700">Instancia de</text>
+                <text x="419" y="272" text-anchor="middle" fill="#0b222c" font-size="13.5" font-weight="700">servidor</text>
+              </g>
+
+              <!-- 6. Base de datos compartida (Cilindro) -->
+              <g class="nodo-web" style="--delay: 1.62s">
+                <!-- Cuerpo del cilindro -->
+                <path d="M 522,102 L 522,196 A 54,16 0 0,0 630,196 L 630,102 Z" fill="#99c2b2" stroke="#065f46" stroke-width="1.6" />
+                <!-- Tapa superior del cilindro -->
+                <ellipse cx="576" cy="102" rx="54" ry="16" fill="#a8cebf" stroke="#065f46" stroke-width="1.6" />
+                <text x="576" y="152" text-anchor="middle" fill="#0b222c" font-size="13.5" font-weight="700">Base de datos</text>
+                <text x="576" y="170" text-anchor="middle" fill="#0b222c" font-size="13.5" font-weight="700">compartida</text>
+              </g>
+
+              <!-- ================= CONEXIONES Y FLECHAS ================= -->
+              
+              <!-- Conexión 1: Cliente <-> Balanceador -->
+              <g class="conexion-web" style="--delay: 0.68s">
+                <text x="153" y="143" text-anchor="middle" fill="#065f46" font-size="11" font-weight="700">HTTP / HTTPS</text>
+                <g stroke="#065f46" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="118" y1="154" x2="188" y2="154" />
+                  <polyline points="123,150 117,154 123,158" />
+                  <polyline points="183,150 189,154 183,158" />
+                </g>
+              </g>
+
+              <!-- Conexión 2: Balanceador <-> Servidores -->
+              <g class="conexion-web" style="--delay: 0.98s" stroke="#065f46" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Balanceador <-> Servidor Superior -->
+                <line x1="296" y1="117" x2="355" y2="66" />
+                <polyline points="297,111 295,118 302,117" />
+                <polyline points="349,66 356,65 354,72" />
+
+                <!-- Balanceador -> Servidor Central -->
+                <line x1="322" y1="154" x2="355" y2="154" />
+                <polyline points="350,150 356,154 350,158" />
+
+                <!-- Balanceador <-> Servidor Inferior -->
+                <line x1="296" y1="191" x2="355" y2="242" />
+                <polyline points="302,191 295,190 297,197" />
+                <polyline points="354,236 356,243 349,242" />
+              </g>
+
+              <!-- Conexión 3: Servidores <-> Base de datos -->
+              <g class="conexion-web" style="--delay: 1.48s" stroke="#065f46" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Servidor Superior <-> Base de datos -->
+                <line x1="482" y1="54" x2="517" y2="92" />
+                <polyline points="483,61 481,53 489,55" />
+                <polyline points="516,85 518,93 510,91" />
+
+                <!-- Servidor Central <-> Base de datos -->
+                <line x1="482" y1="154" x2="516" y2="154" />
+                <polyline points="487,150 481,154 487,158" />
+                <polyline points="511,150 517,154 511,158" />
+
+                <!-- Servidor Inferior <-> Base de datos -->
+                <line x1="482" y1="254" x2="517" y2="210" />
+                <polyline points="489,252 481,255 483,247" />
+                <polyline points="510,211 518,209 516,217" />
+              </g>
+
+            </svg>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const btnReplay = document.getElementById('btnReplay');
+    const contenidoAnimado = document.getElementById('contenidoAnimado');
+
+    // Reinicia las animaciones CSS del diagrama al hacer clic en el botón
+    btnReplay.addEventListener('click', () => {
+      try {
+        contenidoAnimado.style.display = 'none';
+        void contenidoAnimado.offsetWidth; // Fuerza reflujo para reiniciar keyframes
+        contenidoAnimado.style.display = 'block';
+      } catch (error) {
+        console.error('Error al reiniciar la animación:', error);
+      }
+    });
+  </script>
+
+</body>
+</html>
