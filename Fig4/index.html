@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proceso Incremental - Ingeniería Web</title>
+  <!-- Carga de la tipografía Poppins desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Reinicio global y aplicación uniforme de Poppins */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #ffffff;
+      padding: 20px;
+    }
+
+    /* Tarjeta contenedora principal */
+    .diagrama-contenedor {
+      position: relative;
+      width: 100%;
+      max-width: 1040px;
+      background-color: #f3f3f3;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 62px 24px 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    /* Barra superior con instrucción flotante y botón de control */
+    .barra-superior {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .instruccion-flotante {
+      pointer-events: auto;
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-left: 3.5px solid #042f66;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(4, 47, 102, 0.07);
+      animation: floatInstruction 3.2s ease-in-out infinite;
+    }
+
+    .instruccion-flotante strong {
+      color: #042f66;
+      font-weight: 700;
+    }
+
+    .instruccion-icono {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      background-color: #e2e8f0;
+      color: #042f66;
+      border-radius: 50%;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    @keyframes floatInstruction {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-3px);
+      }
+    }
+
+    .btn-replay {
+      pointer-events: auto;
+      background-color: #ffffff;
+      color: #042f66;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-replay:hover {
+      background-color: #042f66;
+      color: #ffffff;
+      border-color: #042f66;
+    }
+
+    .btn-replay:active {
+      transform: scale(0.96);
+    }
+
+    /* Lienzo SVG responsivo */
+    .svg-ciclo {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Animaciones de entrada secuencial con zoom leve y suave */
+    .nodo-ciclo {
+      opacity: 0;
+      cursor: default;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: zoomNodeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.1s) forwards;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+    }
+
+    .nodo-ciclo:hover {
+      transform: scale(1.035);
+      filter: drop-shadow(0 6px 14px rgba(4, 47, 102, 0.14));
+    }
+
+    .flecha-ciclo {
+      opacity: 0;
+      animation: fadeArrowIn 0.45s ease-out var(--delay, 0.3s) forwards;
+    }
+
+    @keyframes zoomNodeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes fadeArrowIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .diagrama-contenedor {
+        padding-top: 86px;
+      }
+      .barra-superior {
+        flex-direction: column-reverse;
+        align-items: flex-end;
+        gap: 6px;
+      }
+      .instruccion-flotante {
+        align-self: stretch;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="diagrama-contenedor" role="img" aria-label="Diagrama cíclico de las 5 fases del proceso incremental en torno al incremento funcional evaluado">
+    <!-- Barra superior con instrucción flotante y botón de repetición -->
+    <div class="barra-superior">
+      <div class="instruccion-flotante" role="status" aria-live="polite">
+        <span class="instruccion-icono" aria-hidden="true">i</span>
+        <span>Haga clic sobre el botón <strong>'Repetir animación'</strong> para visualizar nuevamente el ciclo incremental.</span>
+      </div>
+
+      <button class="btn-replay" id="btnReplay" title="Volver a reproducir la animación">
+        ↻ Repetir animación
+      </button>
+    </div>
+
+    <div id="contenidoAnimado">
+      <svg class="svg-ciclo" viewBox="0 0 1000 630" xmlns="http://www.w3.org/2000/svg">
+        
+        <!-- =========================================================
+             NÚCLEO CENTRAL: INCREMENTO FUNCIONAL EVALUADO
+             ========================================================= -->
+        <g class="nodo-ciclo" style="--delay: 0.1s">
+          <circle cx="500" cy="318" r="142" fill="#042f66" />
+          <text x="500" y="294" text-anchor="middle" fill="#ffffff" font-size="25" font-weight="700">
+            Incremento
+          </text>
+          <text x="500" y="328" text-anchor="middle" fill="#ffffff" font-size="25" font-weight="700">
+            funcional
+          </text>
+          <text x="500" y="362" text-anchor="middle" fill="#ffffff" font-size="25" font-weight="700">
+            evaluado
+          </text>
+        </g>
+
+        <!-- =========================================================
+             PASO 1: COMUNICACIÓN CON EL CLIENTE
+             ========================================================= -->
+        <g class="nodo-ciclo" style="--delay: 0.25s">
+          <rect x="335" y="18" width="330" height="114" rx="18" fill="#cfe4fc" stroke="#084298" stroke-width="2.5" />
+          <text x="382" y="88" text-anchor="middle" fill="#084298" font-size="34" font-weight="800">
+            1.
+          </text>
+          <text x="418" y="69" text-anchor="start" fill="#042f66" font-size="18.5" font-weight="700">
+            Comunicación
+          </text>
+          <text x="418" y="95" text-anchor="start" fill="#042f66" font-size="18.5" font-weight="700">
+            con el cliente
+          </text>
+        </g>
+
+        <!-- Flecha 1 -> 2 (Curva superior derecha) -->
+        <g class="flecha-ciclo" style="--delay: 0.42s">
+          <path d="M 665,86 A 210,210 0 0,1 774,186" fill="none" stroke="#084298" stroke-width="5.5" stroke-linecap="round" />
+          <polygon points="780,196 786,174 761,186" fill="#084298" />
+        </g>
+
+        <!-- =========================================================
+             PASO 2: PLANEACIÓN
+             ========================================================= -->
+        <g class="nodo-ciclo" style="--delay: 0.55s">
+          <rect x="676" y="212" width="308" height="126" rx="18" fill="#cfe4fc" stroke="#084298" stroke-width="2.5" />
+          <text x="738" y="287" text-anchor="middle" fill="#084298" font-size="34" font-weight="800">
+            2.
+          </text>
+          <text x="774" y="282" text-anchor="start" fill="#042f66" font-size="18.5" font-weight="700">
+            Planeación
+          </text>
+        </g>
+
+        <!-- Flecha 2 -> 3 (Curva inferior derecha) -->
+        <g class="flecha-ciclo" style="--delay: 0.72s">
+          <path d="M 792,338 A 230,230 0 0,1 756,464" fill="none" stroke="#084298" stroke-width="5.5" stroke-linecap="round" />
+          <polygon points="747,474 770,468 748,451" fill="#084298" />
+        </g>
+
+        <!-- =========================================================
+             PASO 3: MODELADO (ANÁLISIS Y DISEÑO)
+             ========================================================= -->
+        <g class="nodo-ciclo" style="--delay: 0.85s">
+          <rect x="577" y="492" width="314" height="120" rx="18" fill="#cfe4fc" stroke="#084298" stroke-width="2.5" />
+          <text x="634" y="564" text-anchor="middle" fill="#084298" font-size="34" font-weight="800">
+            3.
+          </text>
+          <text x="670" y="544" text-anchor="start" fill="#042f66" font-size="18.5" font-weight="700">
+            Modelado
+          </text>
+          <text x="670" y="571" text-anchor="start" fill="#042f66" font-size="18" font-weight="500">
+            (análisis y diseño)
+          </text>
+        </g>
+
+        <!-- Flecha 3 -> 4 (Curva inferior central) -->
+        <g class="flecha-ciclo" style="--delay: 1.02s">
+          <path d="M 564,582 A 250,250 0 0,1 446,591" fill="none" stroke="#084298" stroke-width="5.5" stroke-linecap="round" />
+          <polygon points="434,589 453,604 456,576" fill="#084298" />
+        </g>
+
+        <!-- =========================================================
+             PASO 4: CONSTRUCCIÓN (CÓDIGO Y PRUEBAS)
+             ========================================================= -->
+        <g class="nodo-ciclo" style="--delay: 1.15s">
+          <rect x="112" y="492" width="322" height="120" rx="18" fill="#cfe4fc" stroke="#084298" stroke-width="2.5" />
+          <text x="163" y="564" text-anchor="middle" fill="#084298" font-size="34" font-weight="800">
+            4.
+          </text>
+          <text x="199" y="544" text-anchor="start" fill="#042f66" font-size="18.5" font-weight="700">
+            Construcción
+          </text>
+          <text x="199" y="571" text-anchor="start" fill="#042f66" font-size="18" font-weight="500">
+            (código y pruebas)
+          </text>
+        </g>
+
+        <!-- Flecha 4 -> 5 (Curva inferior izquierda) -->
+        <g class="flecha-ciclo" style="--delay: 1.32s">
+          <path d="M 232,492 A 240,240 0 0,1 186,362" fill="none" stroke="#084298" stroke-width="5.5" stroke-linecap="round" />
+          <polygon points="185,350 171,370 200,368" fill="#084298" />
+        </g>
+
+        <!-- =========================================================
+             PASO 5: DESPLIEGUE Y RETROALIMENTACIÓN
+             ========================================================= -->
+        <g class="nodo-ciclo" style="--delay: 1.45s">
+          <rect x="16" y="212" width="310" height="126" rx="18" fill="#cfe4fc" stroke="#084298" stroke-width="2.5" />
+          <text x="61" y="287" text-anchor="middle" fill="#084298" font-size="34" font-weight="800">
+            5.
+          </text>
+          <text x="94" y="268" text-anchor="start" fill="#042f66" font-size="18.5" font-weight="700">
+            Despliegue y
+          </text>
+          <text x="94" y="294" text-anchor="start" fill="#042f66" font-size="18.5" font-weight="700">
+            retroalimentación
+          </text>
+        </g>
+
+        <!-- Flecha 5 -> 1 (Curva punteada de siguiente incremento) -->
+        <g class="flecha-ciclo" style="--delay: 1.65s">
+          <text x="186" y="62" text-anchor="middle" fill="#042f66" font-size="16.5" font-weight="700">
+            siguiente
+          </text>
+          <text x="186" y="85" text-anchor="middle" fill="#042f66" font-size="16.5" font-weight="700">
+            incremento
+          </text>
+
+          <path d="M 180,212 A 230,230 0 0,1 318,90" fill="none" stroke="#042f66" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="14 13" />
+          <polygon points="329,85 306,79 318,105" fill="#042f66" />
+        </g>
+
+      </svg>
+    </div>
+  </main>
+
+  <script>
+    const btnReplay = document.getElementById('btnReplay');
+    const contenidoAnimado = document.getElementById('contenidoAnimado');
+
+    // Reinicia las animaciones de entrada del diagrama cíclico
+    btnReplay.addEventListener('click', () => {
+      try {
+        contenidoAnimado.style.display = 'none';
+        void contenidoAnimado.offsetWidth; // Fuerza reflujo del DOM
+        contenidoAnimado.style.display = 'block';
+      } catch (error) {
+        console.error('Error al reiniciar la animación:', error);
+      }
+    });
+  </script>
+
+</body>
+</html>
