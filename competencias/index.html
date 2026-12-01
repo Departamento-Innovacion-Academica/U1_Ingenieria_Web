@@ -12,12 +12,12 @@
   
   <style>
     :root {
-      --bg-gradient: radial-gradient(circle at 50% 0%, #191438 0%, #0d0a21 60%, #060412 100%);
-      --card-bg: rgba(26, 21, 58, 0.82);
-      --card-border: rgba(72, 60, 154, 0.45);
-      --card-border-hover: #7c6ee6;
-      --accent-color: #483C9A;
-      --accent-glow: rgba(72, 60, 154, 0.55);
+      --bg-gradient: radial-gradient(circle at 50% 0%, #002333 0%, #00121b 60%, #00070b 100%);
+      --card-bg: rgba(0, 35, 51, 0.82);
+      --card-border: rgba(0, 79, 111, 0.45);
+      --card-border-hover: #2d8cb3;
+      --accent-color: #004F6F;
+      --accent-glow: rgba(0, 79, 111, 0.55);
       --text-main: #f3f4f6;
       --text-muted: #94a3b8;
     }
@@ -44,15 +44,15 @@
 
     /* Instrucción Flotante */
     .floating-instruction {
-      background: rgba(72, 60, 154, 0.18);
-      border: 1px solid rgba(72, 60, 154, 0.5);
-      color: #d4ceff;
+      background: rgba(0, 79, 111, 0.18);
+      border: 1px solid rgba(0, 79, 111, 0.5);
+      color: #b8e4f7;
       padding: 0.85rem 1.8rem;
       border-radius: 50px;
       font-size: 0.95rem;
       font-weight: 500;
       margin-bottom: 2.5rem;
-      box-shadow: 0 0 25px rgba(72, 60, 154, 0.25), inset 0 0 10px rgba(72, 60, 154, 0.15);
+      box-shadow: 0 0 25px rgba(0, 79, 111, 0.25), inset 0 0 10px rgba(0, 79, 111, 0.15);
       backdrop-filter: blur(12px);
       animation: float 3.5s ease-in-out infinite, fadeInDown 0.8s ease-out;
       display: flex;
@@ -65,8 +65,8 @@
     .floating-instruction svg {
       width: 20px;
       height: 20px;
-      fill: #7c6ee6;
-      filter: drop-shadow(0 0 5px #483C9A);
+      fill: #2d8cb3;
+      filter: drop-shadow(0 0 5px #004F6F);
       flex-shrink: 0;
     }
 
@@ -93,7 +93,7 @@
       backdrop-filter: blur(20px);
       box-shadow: 
         0 30px 60px -15px rgba(0, 0, 0, 0.85),
-        0 0 45px rgba(72, 60, 154, 0.28),
+        0 0 45px rgba(0, 79, 111, 0.28),
         inset 0 1px 0 rgba(255, 255, 255, 0.15);
       width: 100%;
       min-height: 360px;
@@ -109,7 +109,7 @@
       border-color: var(--card-border-hover);
       box-shadow: 
         0 40px 70px -15px var(--accent-glow),
-        0 0 60px rgba(72, 60, 154, 0.45),
+        0 0 60px rgba(0, 79, 111, 0.45),
         inset 0 1px 0 rgba(255, 255, 255, 0.25);
       transform: rotateX(0deg) rotateY(0deg) translateY(-10px) scale(1.01);
     }
@@ -122,8 +122,8 @@
       left: 0;
       width: 100%;
       height: 5px;
-      background: linear-gradient(90deg, #322870, #483C9A, #7c6ee6, #d4ceff);
-      box-shadow: 0 0 20px #7c6ee6;
+      background: linear-gradient(90deg, #00354b, #004F6F, #2d8cb3, #b8e4f7);
+      box-shadow: 0 0 20px #2d8cb3;
     }
 
     /* Slides con Animación 3D Rotacional Circular */
@@ -144,13 +144,13 @@
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #483C9A, #322870);
-      border: 1px solid rgba(124, 110, 230, 0.6);
+      background: linear-gradient(135deg, #004F6F, #00354b);
+      border: 1px solid rgba(45, 140, 179, 0.6);
       color: #ffffff;
       font-size: 1.15rem;
       font-weight: 700;
       margin-bottom: 1.4rem;
-      box-shadow: 0 6px 18px rgba(72, 60, 154, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 18px rgba(0, 79, 111, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.25);
     }
 
     .slide-text {
@@ -172,9 +172,9 @@
     }
 
     .nav-btn {
-      background: linear-gradient(135deg, rgba(72, 60, 154, 0.38), rgba(25, 20, 56, 0.88));
-      border: 1px solid rgba(124, 110, 230, 0.5);
-      color: #d4ceff;
+      background: linear-gradient(135deg, rgba(0, 79, 111, 0.38), rgba(0, 35, 51, 0.88));
+      border: 1px solid rgba(45, 140, 179, 0.5);
+      color: #b8e4f7;
       width: 54px;
       height: 54px;
       border-radius: 50%;
@@ -191,13 +191,13 @@
     }
 
     .nav-btn:hover:not(:disabled) {
-      background: linear-gradient(135deg, #483C9A, #322870);
+      background: linear-gradient(135deg, #004F6F, #00354b);
       color: #ffffff;
-      border-color: #7c6ee6;
+      border-color: #2d8cb3;
       transform: translateZ(25px) scale(1.12);
       box-shadow: 
         0 15px 30px var(--accent-glow),
-        0 0 25px #7c6ee6,
+        0 0 25px #2d8cb3,
         inset 0 2px 6px rgba(255, 255, 255, 0.35);
     }
 
@@ -229,10 +229,10 @@
     }
 
     .dot.active {
-      background: #7c6ee6;
+      background: #2d8cb3;
       width: 32px;
       border-radius: 6px;
-      box-shadow: 0 0 15px #7c6ee6, inset 0 1px 2px rgba(255, 255, 255, 0.5);
+      box-shadow: 0 0 15px #2d8cb3, inset 0 1px 2px rgba(255, 255, 255, 0.5);
     }
 
     /* Keyframes para Rotación Circular 3D */
