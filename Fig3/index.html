@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taxonomía de Aplicaciones Web</title>
+  <!-- Carga de la fuente Poppins desde Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Reinicio básico y fuente global Poppins */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #ffffff;
+      padding: 20px;
+    }
+
+    /* Contenedor principal del diagrama */
+    .diagrama-contenedor {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      background-color: #f3f3f3;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 60px 24px 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    /* Barra superior con instrucción flotante y botón de repetición */
+    .barra-superior {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .instruccion-flotante {
+      pointer-events: auto;
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-left: 3.5px solid #042f66;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(4, 47, 102, 0.07);
+      animation: floatInstruction 3.2s ease-in-out infinite;
+    }
+
+    .instruccion-flotante strong {
+      color: #042f66;
+      font-weight: 700;
+    }
+
+    .instruccion-icono {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      background-color: #e2e8f0;
+      color: #042f66;
+      border-radius: 50%;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    @keyframes floatInstruction {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-3px);
+      }
+    }
+
+    .btn-replay {
+      pointer-events: auto;
+      background-color: #ffffff;
+      color: #042f66;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-replay:hover {
+      background-color: #042f66;
+      color: #ffffff;
+      border-color: #042f66;
+    }
+
+    .btn-replay:active {
+      transform: scale(0.96);
+    }
+
+    /* Lienzo SVG de alta precisión para fidelidad geométrica exacta */
+    .svg-taxonomia {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Animación de entrada con zoom leve y suave para cada nodo */
+    .nodo-animado {
+      opacity: 0;
+      cursor: default;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: zoomNodeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.1s) forwards;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+    }
+
+    .nodo-animado:hover {
+      transform: scale(1.032);
+      filter: drop-shadow(0 5px 12px rgba(15, 23, 42, 0.12));
+    }
+
+    /* Animación de entrada suave para líneas y textos auxiliares */
+    .trazo-animado {
+      opacity: 0;
+      animation: fadeLineIn 0.45s ease-out var(--delay, 0.2s) forwards;
+    }
+
+    @keyframes zoomNodeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.93);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeLineIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .diagrama-contenedor {
+        padding-top: 86px;
+      }
+      .barra-superior {
+        flex-direction: column-reverse;
+        align-items: flex-end;
+        gap: 6px;
+      }
+      .instruccion-flotante {
+        align-self: stretch;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="diagrama-contenedor" role="img" aria-label="Diagrama de clasificación de aplicaciones web por grado de interactividad y por modelo de ejecución en cliente">
+    <!-- Barra superior con instrucción flotante y botón de reinicio -->
+    <div class="barra-superior">
+      <div class="instruccion-flotante" role="status" aria-live="polite">
+        <span class="instruccion-icono" aria-hidden="true">i</span>
+        <span>Haga clic sobre el botón <strong>'Repetir animación'</strong> para visualizar nuevamente la secuencia del mapa conceptual.</span>
+      </div>
+
+      <button class="btn-replay" id="btnReplay" title="Volver a reproducir la animación">
+        ↻ Repetir animación
+      </button>
+    </div>
+
+    <div id="contenidoAnimado">
+      <svg class="svg-taxonomia" viewBox="0 0 1060 620" xmlns="http://www.w3.org/2000/svg">
+        
+        <!-- =========================================================
+             1. NODO RAÍZ: APLICACIONES WEB
+             ========================================================= -->
+        <g class="nodo-animado" style="--delay: 0.1s">
+          <rect x="315" y="12" width="430" height="68" rx="12" fill="#042f66" />
+          <text x="530" y="55" text-anchor="middle" fill="#ffffff" font-size="27" font-weight="700" letter-spacing="-0.2">
+            Aplicaciones web
+          </text>
+        </g>
+
+        <!-- =========================================================
+             2. CONECTORES PRINCIPALES (RAÍZ -> DOS RAMAS)
+             ========================================================= -->
+        <g class="trazo-animado" style="--delay: 0.3s" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Tronco vertical central -->
+          <line x1="530" y1="80" x2="530" y2="110" stroke="#042f66" />
+          
+          <!-- Rama izquierda (verde oscuro) -->
+          <path d="M 530,110 L 293,110 L 293,146" stroke="#165b36" />
+          <polyline points="288,139 293,148 298,139" stroke="#165b36" />
+
+          <!-- Rama derecha (azul marino) -->
+          <path d="M 530,110 L 767,110 L 767,146" stroke="#042f66" />
+          <polyline points="762,139 767,148 772,139" stroke="#042f66" />
+        </g>
+
+        <!-- =========================================================
+             3. RAMA IZQUIERDA: POR GRADO DE INTERACTIVIDAD
+             ========================================================= -->
+        <g class="nodo-animado" style="--delay: 0.48s">
+          <rect x="135" y="156" width="336" height="82" rx="12" fill="#1b5e3a" />
+          <text x="303" y="191" text-anchor="middle" fill="#ffffff" font-size="18.5" font-weight="700">
+            Por grado de
+          </text>
+          <text x="303" y="217" text-anchor="middle" fill="#ffffff" font-size="18.5" font-weight="700">
+            interactividad
+          </text>
+        </g>
+
+        <!-- Eje lateral izquierdo de complejidad -->
+        <g class="trazo-animado" style="--delay: 0.65s">
+          <text x="86" y="274" text-anchor="middle" fill="#165b36" font-size="13.5" font-weight="700">Menor</text>
+          <text x="86" y="292" text-anchor="middle" fill="#165b36" font-size="13.5" font-weight="700">complejidad</text>
+
+          <g fill="none" stroke="#165b36" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="86" y1="306" x2="86" y2="515" />
+            <polyline points="80,506 86,517 92,506" />
+          </g>
+
+          <text x="86" y="546" text-anchor="middle" fill="#165b36" font-size="13.5" font-weight="700">Complejidad</text>
+          <text x="86" y="564" text-anchor="middle" fill="#165b36" font-size="13.5" font-weight="700">creciente</text>
+        </g>
+
+        <!-- Línea troncal vertical izquierda y derivaciones horizontales -->
+        <g class="trazo-animado" style="--delay: 0.72s" fill="none" stroke="#165b36" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Tronco vertical desde el bloque "Por grado de interactividad" -->
+          <line x1="166" y1="238" x2="166" y2="546" />
+
+          <!-- Flecha 1 -> Informativa -->
+          <line x1="166" y1="291" x2="195" y2="291" />
+          <polyline points="188,286 196,291 188,296" />
+
+          <!-- Flecha 2 -> Interactiva -->
+          <line x1="166" y1="376" x2="195" y2="376" />
+          <polyline points="188,371 196,376 188,381" />
+
+          <!-- Flecha 3 -> Transaccional -->
+          <line x1="166" y1="461" x2="195" y2="461" />
+          <polyline points="188,456 196,461 188,466" />
+
+          <!-- Flecha 4 -> Colaborativa en tiempo real -->
+          <line x1="166" y1="546" x2="195" y2="546" />
+          <polyline points="188,541 196,546 188,551" />
+        </g>
+
+        <!-- Subnodos de interactividad -->
+        <!-- 3.1 Informativa -->
+        <g class="nodo-animado" style="--delay: 0.8s">
+          <rect x="200" y="257" width="252" height="68" rx="10" fill="#cfe4d5" stroke="#1b5e3a" stroke-width="2" />
+          <text x="326" y="297" text-anchor="middle" fill="#111827" font-size="17" font-weight="700">
+            Informativa
+          </text>
+        </g>
+
+        <!-- 3.2 Interactiva -->
+        <g class="nodo-animado" style="--delay: 0.92s">
+          <rect x="200" y="342" width="252" height="68" rx="10" fill="#cfe4d5" stroke="#1b5e3a" stroke-width="2" />
+          <text x="326" y="382" text-anchor="middle" fill="#111827" font-size="17" font-weight="700">
+            Interactiva
+          </text>
+        </g>
+
+        <!-- 3.3 Transaccional -->
+        <g class="nodo-animado" style="--delay: 1.04s">
+          <rect x="200" y="427" width="252" height="68" rx="10" fill="#cfe4d5" stroke="#1b5e3a" stroke-width="2" />
+          <text x="326" y="467" text-anchor="middle" fill="#111827" font-size="17" font-weight="700">
+            Transaccional
+          </text>
+        </g>
+
+        <!-- 3.4 Colaborativa en tiempo real -->
+        <g class="nodo-animado" style="--delay: 1.16s">
+          <rect x="200" y="512" width="252" height="72" rx="10" fill="#cfe4d5" stroke="#1b5e3a" stroke-width="2" />
+          <text x="326" y="543" text-anchor="middle" fill="#111827" font-size="17" font-weight="700">
+            Colaborativa
+          </text>
+          <text x="326" y="565" text-anchor="middle" fill="#111827" font-size="17" font-weight="700">
+            en tiempo real
+          </text>
+        </g>
+
+        <!-- =========================================================
+             4. RAMA DERECHA: POR MODELO DE EJECUCIÓN EN CLIENTE
+             ========================================================= -->
+        <g class="nodo-animado" style="--delay: 0.56s">
+          <rect x="615" y="156" width="320" height="82" rx="12" fill="#47277b" />
+          <text x="775" y="191" text-anchor="middle" fill="#ffffff" font-size="18.5" font-weight="700">
+            Por modelo de
+          </text>
+          <text x="775" y="217" text-anchor="middle" fill="#ffffff" font-size="18.5" font-weight="700">
+            ejecución en cliente
+          </text>
+        </g>
+
+        <!-- Conectores morados hacia SPA y PWA -->
+        <g class="trazo-animado" style="--delay: 0.78s" fill="none" stroke="#47277b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Tronco vertical -->
+          <line x1="775" y1="238" x2="775" y2="278" />
+          <!-- Barra horizontal -->
+          <line x1="660" y1="278" x2="900" y2="278" />
+          
+          <!-- Derivación izquierda -> SPA -->
+          <line x1="660" y1="278" x2="660" y2="314" />
+          <polyline points="655,307 660,316 665,307" />
+
+          <!-- Derivación derecha -> PWA -->
+          <line x1="900" y1="278" x2="900" y2="314" />
+          <polyline points="895,307 900,316 905,307" />
+        </g>
+
+        <!-- 4.1 Nodo SPA -->
+        <g class="nodo-animado" style="--delay: 0.92s">
+          <rect x="556" y="324" width="208" height="76" rx="10" fill="#dcd3eb" stroke="#47277b" stroke-width="2" />
+          <text x="660" y="368" text-anchor="middle" fill="#111827" font-size="18" font-weight="700">
+            SPA
+          </text>
+        </g>
+
+        <!-- 4.2 Nodo PWA -->
+        <g class="nodo-animado" style="--delay: 1.04s">
+          <rect x="802" y="324" width="196" height="76" rx="10" fill="#dcd3eb" stroke="#47277b" stroke-width="2" />
+          <text x="900" y="368" text-anchor="middle" fill="#111827" font-size="18" font-weight="700">
+            PWA
+          </text>
+        </g>
+
+        <!-- =========================================================
+             5. RECUADRO INFERIOR DE NOTA EXPLICATIVA
+             ========================================================= -->
+        <g class="nodo-animado" style="--delay: 1.28s">
+          <rect x="577" y="443" width="420" height="110" rx="10" fill="#e1e6f4" stroke="#8b96d6" stroke-width="1.8" />
+          <text x="787" y="481" text-anchor="middle" fill="#1e293b" font-size="14.5" font-weight="500">
+            <tspan font-weight="700" fill="#0f172a">Nota: ejes ortogonales:</tspan> una aplicación
+          </text>
+          <text x="787" y="505" text-anchor="middle" fill="#1e293b" font-size="14.5" font-weight="500">
+            puede pertenecer a una categoría
+          </text>
+          <text x="787" y="529" text-anchor="middle" fill="#1e293b" font-size="14.5" font-weight="500">
+            de cada rama simultáneamente.
+          </text>
+        </g>
+
+      </svg>
+    </div>
+  </main>
+
+  <script>
+    const btnReplay = document.getElementById('btnReplay');
+    const contenidoAnimado = document.getElementById('contenidoAnimado');
+
+    // Reinicia las animaciones de entrada del diagrama sin recargar la página
+    btnReplay.addEventListener('click', () => {
+      try {
+        contenidoAnimado.style.display = 'none';
+        void contenidoAnimado.offsetWidth; // Fuerza reflujo del DOM
+        contenidoAnimado.style.display = 'block';
+      } catch (error) {
+        console.error('Error al reiniciar la animación:', error);
+      }
+    });
+  </script>
+
+</body>
+</html>
